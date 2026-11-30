@@ -13,5 +13,5 @@ export const business = {
   hours: null as string | null,
   googleMapsUrl: null as string | null,
   googleBusinessUrl: null as string | null,
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL || 'https://example.com'
+  siteUrl: 'https://alphafumefarois.vercel.app'
 };

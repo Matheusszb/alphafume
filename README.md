@@ -41,7 +41,7 @@ npm run preview
 
 Conecte este repositório à Vercel. O projeto usa `next build`, `output: 'export'` e a pasta de saída `out/`; os cabeçalhos HTTP estão em `vercel.json`.
 
-Configure `NEXT_PUBLIC_SITE_URL` com o domínio definitivo antes do build. Sem ele, o site usa `https://example.com` apenas como marcador, emite `noindex` e bloqueia a indexação em `robots.txt`. Copie `.env.example` para `.env.local` no desenvolvimento local e configure as mesmas variáveis no projeto da Vercel.
+O domínio canônico está definido como `https://alphafumefarois.vercel.app` em `src/config/business.ts`. O build gera URLs canônicas, sitemap e `robots.txt` para esse endereço e permite a indexação. Ao mudar o domínio, atualize essa configuração. Copie `.env.example` para `.env.local` no desenvolvimento local e configure as variáveis opcionais de métricas no projeto da Vercel.
 
 IDs opcionais de métricas (`NEXT_PUBLIC_GA4_ID`, `NEXT_PUBLIC_GTM_ID`, `NEXT_PUBLIC_META_PIXEL_ID`) só carregam scripts após consentimento. O site não envia dados do formulário a essas ferramentas.
 
