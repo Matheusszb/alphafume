@@ -2,21 +2,21 @@ import type { Service } from '../types/content';
 
 export const services: Service[] = [
   {
-    slug: 'insulfilm', name: 'Aplicação de Insulfilm', kicker: 'PELÍCULAS AUTOMOTIVAS', icon: 'film',
-    summary: 'Conforto térmico, privacidade e estética com a película adequada ao seu veículo.',
-    description: 'A aplicação de película automotiva combina acabamento visual, controle da entrada de luz e conforto na cabine. A escolha depende do tipo de película, da transparência desejada, dos vidros do veículo e da finalidade de uso. A Alpha avalia esses fatores antes de indicar a solução.',
+    slug: 'insulfilm', name: 'Aplicação de Insulfilm', kicker: 'PELÍCULAS AUTOMOTIVAS E RESIDENCIAIS', icon: 'film',
+    summary: 'Películas para vidros automotivos e residenciais, conforme o conforto e a privacidade desejados.',
+    description: 'A aplicação de película em veículos e residências combina acabamento visual, controle da entrada de luz e conforto. A escolha depende do tipo de película, da transparência desejada, dos vidros e da finalidade de uso. Para orçamentos residenciais, informe as medidas de cada área. A Alpha avalia esses fatores antes de indicar a solução.',
     image: '/images/insulfilm.webp', imageAlt: 'Veículo escuro com vidros em destaque, imagem ilustrativa',
-    benefits: ['Mais conforto na cabine', 'Privacidade conforme a transparência escolhida', 'Acabamento visual uniforme', 'Proteção solar de acordo com a película'],
-    process: ['Entendemos o objetivo e as áreas desejadas.', 'Avaliamos o veículo e a película existente.', 'Orientamos sobre opções e transparência compatíveis.', 'Realizamos a aplicação e informamos os cuidados posteriores.'],
-    indicated: 'Para motoristas que buscam conforto, privacidade ou uma nova aparência para os vidros.',
-    limitations: 'A transparência permitida depende da legislação vigente e da transmitância do conjunto vidro e película. Desempenho térmico e proteção variam conforme o produto efetivamente utilizado.',
+    benefits: ['Mais conforto no ambiente', 'Privacidade conforme a transparência escolhida', 'Acabamento visual uniforme', 'Proteção solar de acordo com a película'],
+    process: ['Entendemos o objetivo e as áreas desejadas.', 'Avaliamos os vidros e a película existente.', 'Orientamos sobre opções e transparência compatíveis.', 'Realizamos a aplicação e informamos os cuidados posteriores.'],
+    indicated: 'Para quem busca conforto, privacidade ou uma nova aparência para vidros do veículo ou da residência.',
+    limitations: 'Em veículos, a transparência permitida depende da legislação vigente e da transmitância do conjunto vidro e película. Desempenho térmico e proteção variam conforme o produto efetivamente utilizado.',
     care: 'A orientação de limpeza e o tempo antes de movimentar os vidros devem ser confirmados após a aplicação, conforme a película escolhida.',
     faqs: [
-      { question: 'Qual película escolher?', answer: 'A escolha depende de conforto térmico, privacidade, aparência e características dos vidros. Podemos orientar após conhecer o veículo.' },
-      { question: 'Posso usar qualquer tonalidade?', answer: 'Não. É necessário respeitar a legislação e a transmitância luminosa do conjunto vidro e película.' }
+      { question: 'Qual película escolher?', answer: 'A escolha depende de conforto térmico, privacidade, aparência e características dos vidros. Podemos orientar após conhecer as áreas de aplicação.' },
+      { question: 'Posso usar qualquer tonalidade no carro?', answer: 'Não. É necessário respeitar a legislação e a transmitância luminosa do conjunto vidro e película.' }
     ],
-    seoTitle: 'Aplicação de Insulfilm Automotivo | Alpha Fumê e Faróis',
-    seoDescription: 'Películas automotivas para conforto, privacidade e estética. Conheça as opções e solicite uma avaliação à Alpha Fumê e Faróis.'
+    seoTitle: 'Insulfilm Automotivo e Residencial | Alpha Fumê e Faróis',
+    seoDescription: 'Películas automotivas e residenciais para conforto, privacidade e estética. Conheça as opções e solicite uma avaliação à Alpha Fumê e Faróis.'
   },
   {
     slug: 'reparo-de-parabrisa', name: 'Reparo de Para-brisa', kicker: 'VIDROS AUTOMOTIVOS', icon: 'shield',

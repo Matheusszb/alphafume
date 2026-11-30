@@ -17,8 +17,8 @@ export function RequestHero({ mode }: { mode: 'orcamento' | 'agendamento' }) {
       <Breadcrumbs items={[{ label: booking ? 'Agendamento' : 'Orçamento' }]}/>
       <p className="eyebrow">{booking ? 'AGENDAMENTO ALPHA' : 'ORÇAMENTO ALPHA'}</p>
       <h1>{booking ? 'SOLICITE SEU AGENDAMENTO.' : 'SOLICITE SEU ORÇAMENTO.'}</h1>
-      <p>{booking ? 'Escolha os serviços, conte sobre o veículo e indique sua data de preferência. A Alpha confirma a disponibilidade na conversa.' : 'Escolha os serviços, informe o veículo e revise a mensagem antes de falar com a Alpha pelo WhatsApp.'}</p>
-      <div className="request-hero-steps" aria-label="Como funciona"><span><strong>01</strong> Serviços</span><span><strong>02</strong> Veículo</span><span><strong>03</strong> Contato</span><span><strong>04</strong> Revisão e WhatsApp</span></div>
+      <p>{booking ? 'Escolha os serviços, informe os detalhes necessários e indique sua data de preferência. A Alpha confirma a disponibilidade na conversa.' : 'Escolha os serviços, informe os detalhes e revise a mensagem antes de falar com a Alpha pelo WhatsApp.'}</p>
+      <div className="request-hero-steps" aria-label="Como funciona"><span><strong>01</strong> Serviços</span><span><strong>02</strong> Detalhes</span><span><strong>03</strong> Contato</span><span><strong>04</strong> Revisão e WhatsApp</span></div>
     </div>
   </section>;
 }

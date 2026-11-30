@@ -1,8 +1,8 @@
 import type { FAQ } from '../types/content';
 export const faqs: FAQ[] = [
-  { question: 'Quais serviços a Alpha oferece?', answer: 'Aplicação de películas automotivas e PPF, reparo e instalação de para-brisas, restauração e abertura de faróis.' },
-  { question: 'Qual a diferença entre os tipos de película?', answer: 'Materiais e finalidades podem variar em conforto térmico, aparência, transparência e resistência. A indicação depende do veículo e dos produtos disponíveis.' },
-  { question: 'O que é película de nanocerâmica?', answer: 'É uma categoria de película automotiva que utiliza tecnologia cerâmica. Características específicas dependem do produto escolhido.' },
+  { question: 'Quais serviços a Alpha oferece?', answer: 'Aplicação de películas automotivas e residenciais, PPF, reparo e instalação de para-brisas, restauração e abertura de faróis.' },
+  { question: 'Qual a diferença entre os tipos de película?', answer: 'Materiais e finalidades podem variar em conforto térmico, aparência, transparência e resistência. A indicação depende dos vidros e dos produtos disponíveis.' },
+  { question: 'O que é película de nanocerâmica?', answer: 'É uma categoria de película que utiliza tecnologia cerâmica. Características específicas dependem do produto escolhido.' },
   { question: 'É necessário remover a película antiga?', answer: 'Depende do estado da película e do serviço desejado. A Alpha avalia bolhas, desbotamento e aderência antes de orientar.' },
   { question: 'Como escolher a transparência?', answer: 'Considere visibilidade, privacidade e a transmitância luminosa do conjunto vidro e película, sempre conforme a legislação vigente.' },
   { question: 'O que é PPF?', answer: 'É uma película de proteção aplicada à pintura para ajudar a reduzir marcas superficiais e desgastes cotidianos.' },

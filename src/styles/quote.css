@@ -70,6 +70,17 @@ body:has(.request-workspace) .mobile-bottom { display: none; }
 .quote-service.selected .quote-service-check { border-color: var(--red); background: var(--red); }
 .quote-selection-count { display: flex; align-items: center; gap: 8px; margin: 20px 0 0; color: #c9c9cc; font-size: .91rem; }
 .quote-selection-count svg { color: var(--red); }
+.quote-application { margin-top: 25px; padding: 22px; border: 1px solid #494a4e; background: #1a1b1f; }
+.quote-application h3 { margin-bottom: 7px; font-size: 1.65rem; }
+.quote-application h3 b, .quote-residential-film h3 b { color: var(--red); }
+.quote-application p { margin-bottom: 16px; color: #c3c3c7; font-size: .95rem; }
+.quote-application-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.quote-application-option { display: flex; flex-direction: column; gap: 5px; min-height: 90px; padding: 17px; color: #eeeef0; text-align: left; border: 1px solid #55565b; background: #222327; }
+.quote-application-option strong { font-family: 'Barlow Condensed', sans-serif; font-size: 1.45rem; text-transform: uppercase; }
+.quote-application-option span { color: #bfc0c4; font-size: .875rem; }
+.quote-application-option:hover { border-color: #ff5b63; }
+.quote-application-option.selected { border-color: var(--red); background: #4a1b20; }
+.quote-application-option.selected span { color: #e2d3d5; }
 
 .quote-field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .quote-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; color: #f0f0f2; font-size: .96rem; font-weight: 600; }
@@ -79,6 +90,17 @@ body:has(.request-workspace) .mobile-bottom { display: none; }
 .quote-field em { color: #9d9da3; font-size: .84rem; font-style: normal; font-weight: 400; }
 .quote-field input, .quote-field select, .quote-field textarea { width: 100%; background-color: #0b0c0e; }
 .quote-field textarea { min-height: 120px; }
+.quote-measure-list { display: grid; gap: 14px; }
+.quote-measure { position: relative; min-width: 0; margin: 0; padding: 18px 20px 20px; border: 1px solid #45464b; background: #1a1b1f; }
+.quote-measure legend { padding: 0 8px; color: #fff; font-family: 'Barlow Condensed', sans-serif; font-size: 1.4rem; font-weight: 700; text-transform: uppercase; }
+.quote-remove-measure { position: absolute; top: 10px; right: 14px; padding: 7px; color: #ff626b; background: none; border: 0; text-decoration: underline; }
+.quote-add-measure { margin-top: 14px; min-height: 44px; padding: 10px 15px; color: #fff; background: #222327; border: 1px dashed #9c363e; font-weight: 650; }
+.quote-add-measure:hover { border-color: var(--red); background: #302025; }
+.quote-residential-film { margin-top: 27px; padding: 20px; border: 1px solid #45464b; background: #17181b; }
+.quote-residential-film h3 { margin-bottom: 5px; font-size: 1.55rem; }
+.quote-residential-film p { margin-bottom: 14px; color: #bfc0c3; font-size: .95rem; }
+.quote-vehicle-after-measures { margin-top: 29px; padding-top: 24px; border-top: 1px solid #45464b; }
+.quote-vehicle-after-measures h3 { margin-bottom: 17px; font-size: 1.5rem; }
 .quote-optional { margin-top: 24px; border: 1px solid #393a3e; background: #17181b; }
 .quote-optional summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 17px 19px; color: #f0f0f1; cursor: pointer; font-weight: 650; list-style: none; }
 .quote-optional summary::-webkit-details-marker { display: none; }
@@ -186,6 +208,8 @@ body:has(.request-workspace) .mobile-bottom { display: none; }
   .quote-service-copy > span { font-size: .875rem; }
   .quote-service-check { width: 19px; height: 19px; margin: 10px 7px 0 0; }
   .quote-field-grid, .quote-review-grid { grid-template-columns: 1fr; }
+  .quote-application-options { grid-template-columns: 1fr; }
+  .quote-application, .quote-measure, .quote-residential-film { padding: 16px; }
   .quote-film-options { grid-template-columns: 1fr; }
   .quote-film-options .quote-chip { min-height: 0; }
   .quote-review-card:nth-child(3), .quote-field.full { grid-column: auto; }

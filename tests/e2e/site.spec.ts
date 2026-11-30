@@ -14,6 +14,9 @@ test('the fixed four-step flow explains only essential requirements', async ({ p
   await expect(page.locator('.quote-errors')).toContainText('Escolha pelo menos um serviço');
   await page.getByRole('button', { name: /Aplicação de Insulfilm/ }).click();
   await page.getByRole('button', { name: /CONTINUAR PARA VEÍCULO/ }).click();
+  await expect(page.locator('.quote-errors')).toContainText('Escolha entre Insulfilm residencial e automotivo');
+  await page.getByRole('button', { name: /Automotivo Vidros do veículo/ }).click();
+  await page.getByRole('button', { name: /CONTINUAR PARA VEÍCULO/ }).click();
   await page.getByRole('button', { name: /CONTINUAR PARA CONTATO/ }).click();
   await expect(page.locator('.quote-errors')).toContainText('Informe o modelo');
   await expect(page.getByLabel('Marca *')).toHaveCount(0);
@@ -41,6 +44,7 @@ test('quote can include an optional detail and opens the prepared WhatsApp messa
     }) as typeof window.open;
   });
   await page.goto('/orcamento/?servico=insulfilm');
+  await page.getByRole('button', { name: /Automotivo Vidros do veículo/ }).click();
   await page.getByRole('button', { name: /CONTINUAR PARA VEÍCULO/ }).click();
   await page.getByLabel('Modelo *').fill('Corolla');
   await page.getByLabel('Ano *').fill('2022');
@@ -60,6 +64,52 @@ test('quote can include an optional detail and opens the prepared WhatsApp messa
   const opened = await page.evaluate(() => (window as typeof window & { __opened?: string }).__opened);
   expect(opened).toMatch(/^https:\/\/wa\.me\/5579999503508\?text=/);
   expect(decodeURIComponent(opened!)).toContain('João Silva');
+});
+
+test('residential Insulfilm accepts multiple named measurements without vehicle data', async ({ page }) => {
+  await page.goto('/orcamento/?servico=insulfilm');
+  await page.getByRole('button', { name: /Residencial Janelas e superfícies/ }).click();
+  await page.getByRole('button', { name: /CONTINUAR PARA MEDIDAS/ }).click();
+  await expect(page.getByLabel('Modelo *')).toHaveCount(0);
+  await expect(page.getByLabel('Marca *')).toHaveCount(0);
+  await expect(page.getByLabel('Versão')).toHaveCount(0);
+  await page.getByRole('button', { name: /CONTINUAR PARA CONTATO/ }).click();
+  await expect(page.locator('.quote-errors')).toContainText('Medida 1');
+  await expect(page.locator('.quote-errors')).toContainText('Escolha a película residencial');
+  const first = page.getByRole('group', { name: 'Medida 1' });
+  await first.getByLabel('Nome do espaço *').fill('Janela 1');
+  await first.getByLabel('Largura (cm) *').fill('120');
+  await first.getByLabel('Altura (cm) *').fill('90');
+  await page.getByRole('button', { name: /Adicionar outra medida/ }).click();
+  const second = page.getByRole('group', { name: 'Medida 2' });
+  await second.getByLabel('Nome do espaço *').fill('Porta da sala');
+  await second.getByLabel('Largura (cm) *').fill('80,5');
+  await second.getByLabel('Altura (cm) *').fill('210');
+  await page.getByRole('button', { name: /Adicionar outra medida/ }).click();
+  await page.getByRole('button', { name: 'Remover medida 3' }).click();
+  await expect(page.getByRole('group', { name: 'Medida 3' })).toHaveCount(0);
+  await page.getByRole('button', { name: /Nanocerâmica Retenção de calor/ }).click();
+  await page.getByRole('button', { name: /CONTINUAR PARA CONTATO/ }).click();
+  await page.getByLabel('Nome completo *').fill('João Silva');
+  await page.getByLabel('WhatsApp com DDD *').fill('79999999999');
+  await page.getByRole('button', { name: /REVISAR SOLICITAÇÃO/ }).click();
+  await expect(page.getByRole('heading', { name: 'Medidas' })).toBeVisible();
+  await page.getByText('Ver mensagem completa').click();
+  const message = page.locator('.quote-message pre');
+  await expect(message).toContainText('Aplicação: Residencial');
+  await expect(message).toContainText('Janela 1: 120 × 90 cm');
+  await expect(message).toContainText('Porta da sala: 80,5 × 210 cm');
+  await expect(message).not.toContainText('DADOS DO VEÍCULO');
+});
+
+test('residential Insulfilm with another service still asks for vehicle details', async ({ page }) => {
+  await page.goto('/orcamento/?servico=insulfilm');
+  await page.getByRole('button', { name: /Aplicação de PPF/ }).click();
+  await page.getByRole('button', { name: /Residencial Janelas e superfícies/ }).click();
+  await page.getByRole('button', { name: /CONTINUAR PARA DETALHES/ }).click();
+  await expect(page.getByLabel('Modelo *')).toBeVisible();
+  await page.getByRole('button', { name: /CONTINUAR PARA CONTATO/ }).click();
+  await expect(page.locator('.quote-errors')).toContainText('Informe o modelo');
 });
 
 test('PPF Essencial areas appear in the request message', async ({ page }) => {

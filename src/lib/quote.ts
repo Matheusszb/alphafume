@@ -19,9 +19,18 @@ export const vehicleSchema = z.object({
   year: z.string().regex(/^(19|20)\d{2}$/, 'Informe um ano válido.'),
   color: z.string().optional()
 });
+const dimensionSchema = z.string().trim()
+  .refine(value => /^\d{1,4}(?:[.,]\d{1,2})?$/.test(value) && Number(value.replace(',', '.')) > 0, 'Informe uma medida maior que zero em centímetros.');
+export const residentialMeasureSchema = z.object({
+  name: z.string().trim().min(1, 'Informe o nome do espaço.').max(80, 'Use até 80 caracteres no nome.'),
+  width: dimensionSchema,
+  height: dimensionSchema
+});
 export type Customer = z.infer<typeof customerSchema>;
 export type Vehicle = z.infer<typeof vehicleSchema>;
-export type Quote = { mode: 'orcamento' | 'agendamento'; customer: Customer; vehicle: Vehicle; services: string[]; answers: Record<string, Record<string, unknown>> };
+export type ResidentialMeasure = z.infer<typeof residentialMeasureSchema>;
+export type FilmApplication = 'residencial' | 'automotivo';
+export type Quote = { mode: 'orcamento' | 'agendamento'; customer: Customer; vehicle: Vehicle; services: string[]; answers: Record<string, Record<string, unknown>>; filmApplication: FilmApplication | ''; measurements: ResidentialMeasure[] };
 
 function formatDate(value: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return clean(value);
@@ -31,6 +40,7 @@ function formatDate(value: string) {
 
 export function buildQuoteMessage(quote: Quote): string {
   const { customer, vehicle } = quote;
+  const needsVehicle = quote.services.some(slug => slug !== 'insulfilm') || quote.filmApplication !== 'residencial';
   const lines = [
     '🚘 *ALPHA FUMÊ E FARÓIS*',
     '',
@@ -38,21 +48,30 @@ export function buildQuoteMessage(quote: Quote): string {
     '', '━━━━━━━━━━━━━━━━', '👤 *DADOS DO CLIENTE*',
     `• Nome: ${clean(customer.name)}`, `• WhatsApp: ${clean(customer.phone)}`,
     ...(customer.city ? [`• Cidade: ${clean(customer.city)}`] : []),
-    ...(customer.neighborhood ? [`• Bairro: ${clean(customer.neighborhood)}`] : []),
+    ...(customer.neighborhood ? [`• Bairro: ${clean(customer.neighborhood)}`] : [])
+  ];
+  if (needsVehicle) lines.push(
     '', '🚗 *DADOS DO VEÍCULO*',
     ...(vehicle.type ? [`• Categoria: ${clean(vehicle.type)}`] : []),
     `• Modelo: ${clean(vehicle.model)}`, `• Ano: ${clean(vehicle.year)}`,
     ...(vehicle.color ? [`• Cor: ${clean(vehicle.color)}`] : [])
-  ];
+  );
   quote.services.forEach((slug) => {
     const service = services.find((item) => item.slug === slug);
     const question = quickQuestions[slug];
     if (!service || !question) return;
     const answers = quote.answers[slug] || {};
     lines.push('', '━━━━━━━━━━━━━━━━', `*${service.name.toUpperCase()}*`);
+    if (slug === 'insulfilm' && quote.filmApplication) {
+      lines.push(`• Aplicação: ${quote.filmApplication === 'residencial' ? 'Residencial' : 'Automotivo'}`);
+    }
     const value = answers[question.key];
     if (value !== undefined && value !== '' && (!Array.isArray(value) || value.length)) {
       lines.push(`• ${clean(question.label)}: ${clean(Array.isArray(value) ? value.join(', ') : String(value))}`);
+    }
+    if (slug === 'insulfilm' && quote.filmApplication === 'residencial') {
+      lines.push('• Medidas (largura × altura):');
+      quote.measurements.forEach(measure => lines.push(`  - ${clean(measure.name)}: ${clean(measure.width)} × ${clean(measure.height)} cm`));
     }
   });
   if (customer.date || customer.period !== 'Sem preferência') {

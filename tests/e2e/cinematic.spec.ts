@@ -88,6 +88,7 @@ test('request cards tilt, progress glows, and step transitions animate', async (
   if (testInfo.project.use.hasTouch) await card.tap();
   else await card.click();
   await expect(card).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: /Automotivo Vidros do veículo/ }).click();
   await page.screenshot({ path: testInfo.outputPath('booking-services.png'), scale: 'css' });
   const [poses] = await Promise.all([
     page.evaluate(() => new Promise<string[]>((resolve) => {
