@@ -2,7 +2,7 @@
 
 Site institucional em Next.js com App Router, TypeScript, React, Tailwind CSS 4, Framer Motion e Lucide. As páginas são geradas estaticamente em `out/` e estão preparadas para publicação na Vercel.
 
-A logo original, com transparência e efeito metálico 3D, está em `public/images/Logo Metálico Alpha Fumê e Faróis.png`. A versão `public/images/logo-alpha.webp` foi reduzida para 768×512 sem perda e é usada no cabeçalho, rodapé e animação de entrada. O arquivo original não foi alterado.
+A logo laranja original, com transparência e efeito metálico 3D, está em `public/images/marcadagua3d.png`. A versão otimizada `public/images/logo-alpha.webp` (768×512) é usada no cabeçalho, rodapé e animação de entrada. O ícone do navegador também foi gerado a partir da nova logo.
 
 ## Executar
 
