@@ -51,4 +51,4 @@
 @media(max-width:760px){.hero-rail{margin-top:28px}}
 
 /* Keep the automotive photography in the orange brand palette. */
-img[src^="/images/"]:not([src$="/logo-alpha.webp"]):not([src$="/marcadagua3d.png"]){filter:hue-rotate(31deg)}
+img[src^="/images/"]:not([src$="/logo-alpha-laranja.webp"]):not([src$="/marcadagua3d.png"]){filter:hue-rotate(31deg)}

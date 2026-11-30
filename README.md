@@ -2,7 +2,7 @@
 
 Site institucional em Next.js com App Router, TypeScript, React, Tailwind CSS 4, Framer Motion e Lucide. As páginas são geradas estaticamente em `out/` e estão preparadas para publicação na Vercel.
 
-A logo laranja original, com transparência e efeito metálico 3D, está em `public/images/marcadagua3d.png`. A versão otimizada `public/images/logo-alpha.webp` (768×512) é usada no cabeçalho, rodapé e animação de entrada. O ícone do navegador também foi gerado a partir da nova logo.
+A logo laranja original, com transparência e efeito metálico 3D, está em `public/images/marcadagua3d.png`. A versão otimizada `public/images/logo-alpha-laranja.webp` (768×512) é usada no cabeçalho, rodapé e animação de entrada. O ícone `public/favicon-alpha-laranja.png` também foi gerado a partir da nova logo. Os novos nomes evitam que navegadores reutilizem os arquivos vermelhos em cache.
 
 ## Executar
 

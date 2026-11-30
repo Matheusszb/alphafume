@@ -6,7 +6,7 @@ export const business = {
   instagramHandle: '@alphaff.27',
   instagram: 'https://www.instagram.com/alphaff.27/',
   // Preencher somente com dados confirmados pela empresa.
-  logoPath: '/images/logo-alpha.webp',
+  logoPath: '/images/logo-alpha-laranja.webp',
   address: null as string | null,
   city: null as string | null,
   region: null as string | null,

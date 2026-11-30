@@ -11,7 +11,7 @@ import { pageMetadata } from '../lib/metadata';
 export const metadata: Metadata = {
   ...pageMetadata('Alpha Fumê e Faróis | Proteção e Estética Automotiva', 'Películas automotivas, PPF, para-brisas e faróis com atendimento personalizado.', '/'),
   metadataBase: new URL(business.siteUrl),
-  icons: { icon: '/favicon-alpha.png' }
+  icons: { icon: '/favicon-alpha-laranja.png' }
 };
 
 const organization = {
