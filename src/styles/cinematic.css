@@ -23,8 +23,10 @@
   transition: transform .34s ease-out;
   animation: spotlightBreath 7s ease-in-out infinite alternate;
 }
-.cinematic-beam {
+.cinematic-trails { position: absolute; inset: 0; }
+.cinematic-trails i {
   position: absolute;
+  left: -65vw;
   width: 65vw;
   height: 1px;
   background: linear-gradient(90deg, transparent, rgba(255, 35, 56, .25), rgba(255,255,255,.32), transparent);
@@ -32,27 +34,27 @@
   transform-origin: center;
   animation: beamPass 11s linear infinite;
 }
-.cinematic-beam-one { top: 19%; left: -65vw; transform: rotate(-19deg); }
-.cinematic-beam-two { top: 71%; left: -65vw; opacity: .6; animation-delay: -5.5s; }
+.cinematic-trails i:nth-child(1) { top: 19%; rotate: -19deg; }
+.cinematic-trails i:nth-child(2) { top: 55%; opacity: .6; animation-delay: -4s; }
+.cinematic-trails i:nth-child(3) { top: 82%; opacity: .4; animation-delay: -8s; }
 .cinematic-particles { position: absolute; inset: 0; transform-style: preserve-3d; }
 .cinematic-particles i {
   position: absolute;
   left: var(--particle-x);
   top: var(--particle-y);
-  width: calc(2px + var(--particle-depth) * .8px);
-  height: calc(2px + var(--particle-depth) * .8px);
-  border-radius: 50%;
-  background: #ffd6dc;
-  box-shadow: 0 0 11px 2px rgba(255, 35, 58, .55);
-  opacity: .36;
-  animation: particleDrift calc(7s + var(--particle-depth) * 1.15s) ease-in-out infinite alternate;
-  animation-delay: calc(var(--particle-index) * -.63s);
+  width: 28px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #ff8794 65%, #fff);
+  box-shadow: 0 0 9px 2px rgba(255, 35, 58, .45);
+  animation: particleDrift var(--duration) linear var(--start) infinite;
   will-change: transform;
 }
 @keyframes particleDrift {
-  0% { transform: translate3d(-24px, 36px, calc(var(--particle-depth) * -28px)) rotateX(20deg) scale(.58); opacity: .08; }
-  45% { opacity: .54; }
-  100% { transform: translate3d(48px, -110px, calc(var(--particle-depth) * 35px)) rotateX(-25deg) scale(1.35); opacity: .14; }
+  0% { transform: translate3d(0, 0, 0) rotate(var(--tail-angle)); opacity: 0; }
+  18% { opacity: .68; }
+  75% { opacity: .52; }
+  100% { transform: translate3d(var(--travel-x), var(--travel-y), 0) rotate(var(--tail-angle)); opacity: 0; }
 }
 @keyframes beamPass { from { translate: 0 0; } to { translate: 190vw -22vh; } }
 @keyframes spotlightBreath { from { opacity: .5; scale: .82; } to { opacity: 1; scale: 1.16; } }
@@ -195,6 +197,16 @@ main, .site-footer { position: relative; }
 .quote-stepper li.current { box-shadow: 0 0 20px rgba(255, 18, 42, .22), inset 0 0 25px rgba(255, 18, 42, .09); }
 .quote-stepper li.current span { animation: progressPulse 1.8s ease-in-out infinite alternate; }
 .quote-step-scene { transform-origin: 50% 15%; perspective: 900px; }
+.quote-step-scene[data-direction="forward"] { animation: quoteStepForward .34s cubic-bezier(.2,.8,.2,1) both; }
+.quote-step-scene[data-direction="back"] { animation: quoteStepBack .34s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes quoteStepForward {
+  from { opacity: .4; transform: translate3d(42px,0,0) rotateY(-6deg); }
+  to { opacity: 1; transform: translate3d(0,0,0) rotateY(0); }
+}
+@keyframes quoteStepBack {
+  from { opacity: .4; transform: translate3d(-42px,0,0) rotateY(6deg); }
+  to { opacity: 1; transform: translate3d(0,0,0) rotateY(0); }
+}
 .quote-service.selected { box-shadow: 0 17px 35px #0007, 0 0 22px #f0162e38, inset 0 1px #ffffff26; }
 .quote-service.selected .quote-service-check { box-shadow: 0 0 12px #ff253caa; }
 .quote-review-card { min-width: 0; }
@@ -220,7 +232,7 @@ main, .site-footer { position: relative; }
   .hero-image, .page-hero.has-image > img, .request-hero-image, .split-photo img, .split-photo::before,
   .hero::before, .page-hero::after, .request-hero::after,
   .section::before, .request-workspace::before, .page-hero:not(.has-image)::before, .quote-panel::before,
-  .quote-sidebar-visual img, .quote-progress-rail span::after,
+  .quote-sidebar-visual img, .quote-progress-rail span::after, .quote-step-scene,
   .quote-stepper li.current span, .cinematic-card::after,
   .contact-card::after, .empty-state::after, .product-card::after, .info-panel::after { animation: none !important; }
   :is(.cinematic-card, .contact-card, .empty-state, .product-card, .info-panel):hover,

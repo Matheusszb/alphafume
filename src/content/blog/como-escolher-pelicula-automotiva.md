@@ -20,7 +20,7 @@ Pense em quando e como você dirige. Quem passa muito tempo sob o sol pode prior
 
 ## Compare o produto, não apenas a tonalidade
 
-Películas convencionais, de carbono e de nanocerâmica são categorias distintas. A aparência sozinha não revela todas as características. Solicite informações sobre o produto efetivamente disponível e sobre o resultado esperado em cada vidro. Evite comparar promessas genéricas sem identificar a película.
+Películas profissionais, de nano carbono e de nanocerâmica são categorias distintas. A aparência sozinha não revela todas as características. Solicite informações sobre o produto efetivamente disponível e sobre o resultado esperado em cada vidro. Evite comparar promessas genéricas sem identificar a película.
 
 ## Considere a transparência com cuidado
 

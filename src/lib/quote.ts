@@ -15,10 +15,8 @@ export const customerSchema = z.object({
 });
 export const vehicleSchema = z.object({
   type: z.string(),
-  brand: z.string().min(2, 'Informe a marca.'),
   model: z.string().min(2, 'Informe o modelo.'),
   year: z.string().regex(/^(19|20)\d{2}$/, 'Informe um ano válido.'),
-  version: z.string().optional(),
   color: z.string().optional()
 });
 export type Customer = z.infer<typeof customerSchema>;
@@ -43,8 +41,7 @@ export function buildQuoteMessage(quote: Quote): string {
     ...(customer.neighborhood ? [`• Bairro: ${clean(customer.neighborhood)}`] : []),
     '', '🚗 *DADOS DO VEÍCULO*',
     ...(vehicle.type ? [`• Categoria: ${clean(vehicle.type)}`] : []),
-    `• Marca: ${clean(vehicle.brand)}`, `• Modelo: ${clean(vehicle.model)}`, `• Ano: ${clean(vehicle.year)}`,
-    ...(vehicle.version ? [`• Versão: ${clean(vehicle.version)}`] : []),
+    `• Modelo: ${clean(vehicle.model)}`, `• Ano: ${clean(vehicle.year)}`,
     ...(vehicle.color ? [`• Cor: ${clean(vehicle.color)}`] : [])
   ];
   quote.services.forEach((slug) => {

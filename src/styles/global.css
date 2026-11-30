@@ -47,3 +47,5 @@
 .section-dark:before{content:'';position:absolute;pointer-events:none;right:-25%;top:5%;width:55%;height:70%;opacity:.35;background:radial-gradient(ellipse at center,#b909191a 0%,transparent 66%);animation:ambientDrift 16s ease-in-out infinite alternate}.section-dark>.container{position:relative}@keyframes ambientDrift{to{transform:translate3d(-8%,5%,0)}}
 .footer-bottom{color:#999}.mobile-bottom a:nth-child(2){background:var(--red-dark)}
 .btn-red{background:#d10c20}.btn-red:hover{background:var(--red-dark)}
+.hero-rail{position:relative;left:auto;right:auto;bottom:auto;margin-top:40px}
+@media(max-width:760px){.hero-rail{margin-top:28px}}

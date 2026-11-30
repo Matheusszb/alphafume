@@ -94,6 +94,14 @@ body:has(.request-workspace) .mobile-bottom { display: none; }
 .quote-chip { min-height: 42px; padding: 9px 12px; color: #e5e5e7; background: #222327; border: 1px solid #515257; font-size: .87rem; }
 .quote-chip:hover { border-color: #ff5b63; }
 .quote-chip.selected { border-color: var(--red); background: #4a1b20; color: #fff; }
+.quote-option-group { margin-top: 18px; padding-top: 16px; border-top: 1px solid #37383c; }
+.quote-option-group h4 { margin: 0 0 11px; color: #fff; font-family: 'Barlow Condensed', sans-serif; font-size: 1.15rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.quote-film-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.quote-film-options .quote-chip { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; min-height: 92px; padding: 13px; text-align: left; }
+.quote-film-options .quote-chip span { font-size: 1rem; font-weight: 650; }
+.quote-film-options .quote-chip small { color: #bfc0c4; font-size: .875rem; line-height: 1.45; }
+.quote-film-options .quote-chip.selected small { color: #e2d3d5; }
+.quote-film-options .quote-chip:last-child { grid-column: 1 / -1; min-height: 42px; }
 .quote-help { margin: 0 19px 19px; color: #aaaab0; font-size: .85rem; }
 .quote-assurance { display: flex; align-items: flex-start; gap: 10px; margin: 24px 0 0; padding: 16px; color: #ceced1; background: #1b1c1f; border-left: 3px solid var(--red); font-size: .91rem; }
 .quote-assurance svg { flex: none; color: var(--red); }
@@ -178,6 +186,8 @@ body:has(.request-workspace) .mobile-bottom { display: none; }
   .quote-service-copy > span { font-size: .875rem; }
   .quote-service-check { width: 19px; height: 19px; margin: 10px 7px 0 0; }
   .quote-field-grid, .quote-review-grid { grid-template-columns: 1fr; }
+  .quote-film-options { grid-template-columns: 1fr; }
+  .quote-film-options .quote-chip { min-height: 0; }
   .quote-review-card:nth-child(3), .quote-field.full { grid-column: auto; }
   .quote-actions { align-items: stretch; flex-direction: column-reverse; gap: 12px; }
   .quote-actions .btn, .quote-send .btn { width: 100%; justify-content: center; }

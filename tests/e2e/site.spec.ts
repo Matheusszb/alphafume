@@ -15,8 +15,9 @@ test('the fixed four-step flow explains only essential requirements', async ({ p
   await page.getByRole('button', { name: /Aplicação de Insulfilm/ }).click();
   await page.getByRole('button', { name: /CONTINUAR PARA VEÍCULO/ }).click();
   await page.getByRole('button', { name: /CONTINUAR PARA CONTATO/ }).click();
-  await expect(page.locator('.quote-errors')).toContainText('Informe a marca');
-  await page.getByLabel('Marca *').fill('Toyota');
+  await expect(page.locator('.quote-errors')).toContainText('Informe o modelo');
+  await expect(page.getByLabel('Marca *')).toHaveCount(0);
+  await expect(page.getByLabel('Versão')).toHaveCount(0);
   await page.getByLabel('Modelo *').fill('Corolla');
   await page.getByLabel('Ano *').fill('2022');
   await page.getByRole('button', { name: /CONTINUAR PARA CONTATO/ }).click();
@@ -41,11 +42,13 @@ test('quote can include an optional detail and opens the prepared WhatsApp messa
   });
   await page.goto('/orcamento/?servico=insulfilm');
   await page.getByRole('button', { name: /CONTINUAR PARA VEÍCULO/ }).click();
-  await page.getByLabel('Marca *').fill('Toyota');
   await page.getByLabel('Modelo *').fill('Corolla');
   await page.getByLabel('Ano *').fill('2022');
   await page.locator('.quote-quick-details summary').click();
-  await page.getByRole('button', { name: 'Nanocerâmica', exact: true }).click();
+  await expect(page.getByRole('button', { name: /Profissional Retenção de calor/ })).toContainText('8% a 12% · Garantia: 2 anos');
+  await expect(page.getByRole('button', { name: /Nano Carbono Retenção de calor/ })).toContainText('50% a 70% · Garantia: 7 anos');
+  await expect(page.getByRole('button', { name: /Nanocerâmica Retenção de calor/ })).toContainText('90% a 95% · Garantia: 10 anos');
+  await page.getByRole('button', { name: /Nanocerâmica Retenção de calor/ }).click();
   await page.getByRole('button', { name: /CONTINUAR PARA CONTATO/ }).click();
   await page.getByLabel('Nome completo *').fill('João Silva');
   await page.getByLabel('WhatsApp com DDD *').fill('79999999999');
@@ -59,10 +62,29 @@ test('quote can include an optional detail and opens the prepared WhatsApp messa
   expect(decodeURIComponent(opened!)).toContain('João Silva');
 });
 
+test('PPF Essencial areas appear in the request message', async ({ page }) => {
+  await page.goto('/orcamento/?servico=ppf');
+  await page.getByRole('button', { name: /CONTINUAR PARA VEÍCULO/ }).click();
+  await page.getByLabel('Modelo *').fill('Corolla');
+  await page.getByLabel('Ano *').fill('2022');
+  await page.locator('.quote-quick-details summary').click();
+  const essencial = page.getByRole('group', { name: 'Essencial' });
+  for (const area of ['Conchas das maçanetas', 'Soleiras das portas', 'Tela multimídia']) {
+    await essencial.getByRole('button', { name: area }).click();
+  }
+  await page.getByRole('button', { name: /CONTINUAR PARA CONTATO/ }).click();
+  await page.getByLabel('Nome completo *').fill('João Silva');
+  await page.getByLabel('WhatsApp com DDD *').fill('79999999999');
+  await page.getByRole('button', { name: /REVISAR SOLICITAÇÃO/ }).click();
+  await page.getByText('Ver mensagem completa').click();
+  for (const area of ['Conchas das maçanetas', 'Soleiras das portas', 'Tela multimídia']) {
+    await expect(page.locator('.quote-message pre')).toContainText(area);
+  }
+});
+
 test('booking requires a preferred date and does not claim a confirmed slot', async ({ page }) => {
   await page.goto('/agendamento/?servico=restauracao-de-farois');
   await page.getByRole('button', { name: /CONTINUAR PARA VEÍCULO/ }).click();
-  await page.getByLabel('Marca *').fill('Fiat');
   await page.getByLabel('Modelo *').fill('Argo');
   await page.getByLabel('Ano *').fill('2023');
   await page.getByRole('button', { name: /CONTINUAR PARA CONTATO/ }).click();

@@ -1,18 +1,17 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, CalendarDays, Check, CheckCheck, ChevronRight, Clipboard, MessageCircle, ShieldCheck } from 'lucide-react';
 import { services } from '../../data/services';
 import { quickQuestions, type QuickQuestion } from '../../data/quoteQuestions';
-import { vehicleBrands, vehicleTypes } from '../../data/vehicles';
+import { vehicleTypes } from '../../data/vehicles';
 import { buildQuoteMessage, customerSchema, vehicleSchema, whatsappUrl, type Customer, type Vehicle } from '../../lib/quote';
 import { track } from '../../lib/analytics';
 
 type Step = 0 | 1 | 2 | 3;
 
 const steps = ['Serviços', 'Veículo', 'Contato', 'Revisão'] as const;
-const emptyVehicle: Vehicle = { type: '', brand: '', model: '', year: '', version: '', color: '' };
+const emptyVehicle: Vehicle = { type: '', model: '', year: '', color: '' };
 const emptyCustomer: Customer = { name: '', phone: '', city: '', neighborhood: '', date: '', period: 'Sem preferência', notes: '' };
 
 const todayLocal = () => {
@@ -34,12 +33,13 @@ export default function DynamicServiceForm({ mode = 'orcamento' }: { mode?: 'orc
   const [customer, setCustomer] = useState<Customer>(emptyCustomer);
   const [answers, setAnswers] = useState<Record<string, Record<string, unknown>>>({});
   const [step, setStep] = useState<Step>(0);
-  const [direction, setDirection] = useState(1);
+  const [direction, setDirection] = useState<'forward' | 'back'>();
   const [errors, setErrors] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
   const [copied, setCopied] = useState(false);
   const errorRef = useRef<HTMLDivElement>(null);
-  const reducedMotion = useReducedMotion();
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const focusNextHeading = useRef(false);
 
   useEffect(() => {
     const slug = new URLSearchParams(window.location.search).get('servico');
@@ -56,6 +56,10 @@ export default function DynamicServiceForm({ mode = 'orcamento' }: { mode?: 'orc
 
   useEffect(() => { if (ready) sessionStorage.setItem('alpha_selected_services', JSON.stringify(selected)); }, [ready, selected]);
   useEffect(() => { if (errors.length) errorRef.current?.focus(); }, [errors]);
+  useEffect(() => {
+    if (focusNextHeading.current && !errors.length) headingRef.current?.focus({ preventScroll: true });
+    focusNextHeading.current = false;
+  }, [step, errors]);
 
   const quote = { mode, customer, vehicle, services: selected, answers };
   const message = buildQuoteMessage(quote);
@@ -100,7 +104,8 @@ export default function DynamicServiceForm({ mode = 'orcamento' }: { mode?: 'orc
 
   function goTo(target: Step) {
     setErrors([]);
-    setDirection(target > step ? 1 : -1);
+    focusNextHeading.current = true;
+    setDirection(target > step ? 'forward' : 'back');
     setStep(target);
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     requestAnimationFrame(() => document.getElementById('quote-form')?.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' }));
@@ -137,24 +142,26 @@ export default function DynamicServiceForm({ mode = 'orcamento' }: { mode?: 'orc
       <ol className="quote-stepper" aria-label="Etapas da solicitação">{steps.map((label, index) => <li key={label} className={`${step === index ? 'current' : ''} ${step > index ? 'done' : ''}`}>
         {index < step ? <button type="button" onClick={() => goTo(index as Step)} aria-label={`Voltar para ${label}`}><span>{index + 1}</span><strong>{label}</strong></button> : <div aria-current={step === index ? 'step' : undefined}><span>{index + 1}</span><strong>{label}</strong></div>}
       </li>)}</ol>
-      <div className="quote-progress-rail" aria-hidden="true"><span style={{ width: `${(step + 1) * 25}%` }}/></div>
+      <div className="quote-progress-rail" aria-hidden="true">
+        <span style={{ width: `${(step + 1) * 25}%` }}>
+          <i className="quote-progress-window"><i className="quote-progress-glint"/></i>
+        </span>
+      </div>
 
       <div className="quote-panel">
         <div className="quote-panel-top"><span>{isBooking ? 'SOLICITAÇÃO DE AGENDAMENTO' : 'SOLICITAÇÃO DE ORÇAMENTO'}</span><span>ETAPA {step + 1} DE 4</span></div>
         {errors.length > 0 && <div className="quote-errors" role="alert" tabIndex={-1} ref={errorRef}><strong>Confira estes dados para continuar:</strong><ul>{errors.map(error => <li key={error}>{error}</li>)}</ul></div>}
 
-        <AnimatePresence mode="wait" initial={false}><motion.div key={step} className="quote-step-scene"
-          initial={reducedMotion ? false : { opacity: 0, x: direction * 42, rotateY: -direction * 6, filter: 'blur(6px)' }}
-          animate={{ opacity: 1, x: 0, rotateY: 0, filter: 'blur(0px)' }}
-          exit={reducedMotion ? undefined : { opacity: 0, x: -direction * 32, rotateY: direction * 5, filter: 'blur(4px)' }}
-          transition={{ duration: reducedMotion ? 0 : .34, ease: [.2, .8, .2, 1] }}>
+        <div key={step} className="quote-step-scene" data-direction={direction}>
 
         {step === 0 && <section aria-labelledby="quote-step-title">
-          <div className="quote-section-heading"><p className="eyebrow">01 / SERVIÇOS</p><h2 id="quote-step-title">O que seu veículo precisa?</h2><p>Escolha um ou mais serviços. Você poderá explicar os detalhes depois, se quiser.</p></div>
+          <div className="quote-section-heading"><p className="eyebrow">01 / SERVIÇOS</p><h2 id="quote-step-title" ref={headingRef} tabIndex={-1}>O que seu veículo precisa?</h2><p>Escolha um ou mais serviços. Você poderá explicar os detalhes depois, se quiser.</p></div>
           <div className="quote-service-grid">{services.map(service => {
             const active = selected.includes(service.slug);
             return <button type="button" key={service.slug} className={`quote-service cinematic-card ${active ? 'selected' : ''}`} aria-pressed={active} onClick={() => toggleService(service.slug)}>
-              <img src={service.image} alt="" width={280} height={180} loading="lazy"/>
+              <span className="quote-service-photo" aria-hidden="true">
+                <img src={service.image} alt="" width={640} height={360} loading="lazy"/>
+              </span>
               <span className="quote-service-copy"><small>{service.kicker}</small><strong>{service.name}</strong><span>{service.summary}</span></span>
               <span className="quote-service-check" aria-hidden="true">{active && <Check size={17}/>}</span>
             </button>;
@@ -163,19 +170,38 @@ export default function DynamicServiceForm({ mode = 'orcamento' }: { mode?: 'orc
         </section>}
 
         {step === 1 && <section aria-labelledby="quote-step-title">
-          <div className="quote-section-heading"><p className="eyebrow">02 / VEÍCULO</p><h2 id="quote-step-title">Fale um pouco sobre o veículo.</h2><p>Marca, modelo e ano são suficientes para começar. O restante ajuda na avaliação, mas é opcional.</p></div>
+          <div className="quote-section-heading"><p className="eyebrow">02 / VEÍCULO</p><h2 id="quote-step-title" ref={headingRef} tabIndex={-1}>Fale um pouco sobre o veículo.</h2><p>Modelo e ano são suficientes para começar. Categoria e cor são opcionais.</p></div>
           <div className="quote-field-grid">
-            <label className="quote-field"><span className="quote-label">Marca <b>*</b></span><input list="quote-brands" autoComplete="off" value={vehicle.brand} onChange={event => setVehicle({ ...vehicle, brand: event.target.value })} placeholder="Ex.: Toyota" required/><datalist id="quote-brands">{vehicleBrands.filter(brand => brand !== 'Outra').map(brand => <option value={brand} key={brand}/>)}</datalist></label>
             <label className="quote-field"><span className="quote-label">Modelo <b>*</b></span><input value={vehicle.model} onChange={event => setVehicle({ ...vehicle, model: event.target.value })} placeholder="Ex.: Corolla" required/></label>
             <label className="quote-field"><span className="quote-label">Ano <b>*</b></span><input inputMode="numeric" maxLength={4} value={vehicle.year} onChange={event => setVehicle({ ...vehicle, year: event.target.value.replace(/\D/g, '') })} placeholder="Ex.: 2022" required/></label>
             <label className="quote-field"><span className="quote-label">Categoria <em>opcional</em></span><select value={vehicle.type} onChange={event => setVehicle({ ...vehicle, type: event.target.value })}><option value="">Selecione se souber</option>{vehicleTypes.map(type => <option value={type} key={type}>{type}</option>)}</select></label>
+            <label className="quote-field"><span className="quote-label">Cor <em>opcional</em></span><input value={vehicle.color} onChange={event => setVehicle({ ...vehicle, color: event.target.value })} placeholder="Ex.: Preto"/></label>
           </div>
-          <details className="quote-optional"><summary>Adicionar versão e cor do veículo <span>opcional</span></summary><div className="quote-field-grid"><label className="quote-field"><span className="quote-label">Versão</span><input value={vehicle.version} onChange={event => setVehicle({ ...vehicle, version: event.target.value })} placeholder="Ex.: XEi"/></label><label className="quote-field"><span className="quote-label">Cor</span><input value={vehicle.color} onChange={event => setVehicle({ ...vehicle, color: event.target.value })} placeholder="Ex.: Preto"/></label></div></details>
-          <details className="quote-optional quote-quick-details"><summary>Adicionar detalhes dos serviços <span>opcional</span></summary><div className="quote-quick-list">{selected.map(slug => { const service = services.find(item => item.slug === slug)!; const question = quickQuestions[slug]; const value = answers[slug]?.[question.key]; return <div className="quote-quick-item" key={slug}><h3>{service.name}</h3><p>{question.prompt}</p><div className="quote-chip-row" role="group" aria-label={question.prompt}>{question.options.map(option => { const active = question.multi ? Array.isArray(value) && value.includes(option) : value === option; return <button type="button" key={option} className={`quote-chip ${active ? 'selected' : ''}`} aria-pressed={active} onClick={() => updateQuick(slug, question, option)}>{option}</button>; })}</div></div>; })}</div><p className="quote-help">Pode deixar em branco. A equipe ajuda você a escolher na conversa.</p></details>
+          <details className="quote-optional quote-quick-details">
+            <summary>Adicionar detalhes dos serviços <span>opcional</span></summary>
+            <div className="quote-quick-list">{selected.map(slug => {
+              const service = services.find(item => item.slug === slug)!;
+              const question = quickQuestions[slug];
+              const value = answers[slug]?.[question.key];
+              const renderOption = (option: string) => {
+                const active = question.multi ? Array.isArray(value) && value.includes(option) : value === option;
+                return <button type="button" key={option} className={`quote-chip ${active ? 'selected' : ''}`} aria-pressed={active} onClick={() => updateQuick(slug, question, option)}><span>{option}</span>{question.optionDetails?.[option] && <small>{question.optionDetails[option]}</small>}</button>;
+              };
+              return <div className="quote-quick-item" key={slug}>
+                <h3>{service.name}</h3><p>{question.prompt}</p>
+                <div className={`quote-chip-row ${question.optionDetails ? 'quote-film-options' : ''}`} role="group" aria-label={question.prompt}>{question.options.map(renderOption)}</div>
+                {question.optionGroups?.map(group => <div className="quote-option-group" key={group.title}>
+                  <h4>{group.title}</h4>
+                  <div className="quote-chip-row" role="group" aria-label={group.title}>{group.options.map(renderOption)}</div>
+                </div>)}
+              </div>;
+            })}</div>
+            <p className="quote-help">Pode deixar em branco. A equipe ajuda você a escolher na conversa.</p>
+          </details>
         </section>}
 
         {step === 2 && <section aria-labelledby="quote-step-title">
-          <div className="quote-section-heading"><p className="eyebrow">03 / CONTATO</p><h2 id="quote-step-title">Como podemos falar com você?</h2><p>Esses dados entram apenas na mensagem que você poderá enviar pelo seu WhatsApp.</p></div>
+          <div className="quote-section-heading"><p className="eyebrow">03 / CONTATO</p><h2 id="quote-step-title" ref={headingRef} tabIndex={-1}>Como podemos falar com você?</h2><p>Esses dados entram apenas na mensagem que você poderá enviar pelo seu WhatsApp.</p></div>
           <div className="quote-field-grid">
             <label className="quote-field"><span className="quote-label">Nome completo <b>*</b></span><input autoComplete="name" value={customer.name} onChange={event => setCustomer({ ...customer, name: event.target.value })} placeholder="Seu nome" required/></label>
             <label className="quote-field"><span className="quote-label">WhatsApp com DDD <b>*</b></span><input type="tel" inputMode="tel" autoComplete="tel" value={customer.phone} onChange={event => setCustomer({ ...customer, phone: formatPhone(event.target.value) })} placeholder="(79) 99999-9999" required/></label>
@@ -188,10 +214,10 @@ export default function DynamicServiceForm({ mode = 'orcamento' }: { mode?: 'orc
         </section>}
 
         {step === 3 && <section aria-labelledby="quote-step-title">
-          <div className="quote-section-heading"><p className="eyebrow">04 / REVISÃO</p><h2 id="quote-step-title">Confira antes de abrir o WhatsApp.</h2><p>O texto está pronto. Você decide se deseja enviá-lo na conversa com a Alpha.</p></div>
+          <div className="quote-section-heading"><p className="eyebrow">04 / REVISÃO</p><h2 id="quote-step-title" ref={headingRef} tabIndex={-1}>Confira antes de abrir o WhatsApp.</h2><p>O texto está pronto. Você decide se deseja enviá-lo na conversa com a Alpha.</p></div>
           <div className="quote-review-grid">
             <div className="quote-review-card cinematic-card"><div><h3>Serviços</h3><button type="button" onClick={() => goTo(0)}>Editar</button></div><ul>{selected.map(slug => { const service = services.find(item => item.slug === slug)!; const question = quickQuestions[slug]; const value = answers[slug]?.[question.key]; const hasValue = value !== undefined && value !== '' && (!Array.isArray(value) || value.length > 0); return <li key={slug}><strong>{service.name}</strong>{hasValue && <span>{Array.isArray(value) ? value.join(', ') : String(value)}</span>}</li>; })}</ul></div>
-            <div className="quote-review-card cinematic-card"><div><h3>Veículo</h3><button type="button" onClick={() => goTo(1)}>Editar</button></div><p><strong>{vehicle.brand} {vehicle.model}</strong> · {vehicle.year}</p>{vehicle.type && <p>{vehicle.type}</p>}{vehicle.version && <p>Versão: {vehicle.version}</p>}{vehicle.color && <p>Cor: {vehicle.color}</p>}</div>
+            <div className="quote-review-card cinematic-card"><div><h3>Veículo</h3><button type="button" onClick={() => goTo(1)}>Editar</button></div><p><strong>{vehicle.model}</strong> · {vehicle.year}</p>{vehicle.type && <p>{vehicle.type}</p>}{vehicle.color && <p>Cor: {vehicle.color}</p>}</div>
             <div className="quote-review-card cinematic-card"><div><h3>Contato</h3><button type="button" onClick={() => goTo(2)}>Editar</button></div><p><strong>{customer.name}</strong></p><p>{customer.phone}</p>{customer.city && <p>{customer.city}</p>}{isBooking && <p>Preferência: {customer.date ? customer.date.split('-').reverse().join('/') : '—'} · {customer.period}</p>}{customer.notes && <p>{customer.notes}</p>}</div>
           </div>
           <details className="quote-message"><summary>Ver mensagem completa</summary><pre>{message}</pre></details>
@@ -200,10 +226,10 @@ export default function DynamicServiceForm({ mode = 'orcamento' }: { mode?: 'orc
         </section>}
 
         {step < 3 && <div className="quote-actions">{step > 0 && <button type="button" className="quote-back" onClick={() => goTo((step - 1) as Step)}><ArrowLeft size={18}/> Voltar</button>}<button type="submit" className="btn btn-red">{step === 0 ? 'CONTINUAR PARA VEÍCULO' : step === 1 ? 'CONTINUAR PARA CONTATO' : 'REVISAR SOLICITAÇÃO'}<ChevronRight size={19} aria-hidden="true"/></button></div>}
-        </motion.div></AnimatePresence>
+        </div>
       </div>
     </form>
 
-    <aside className="quote-sidebar" aria-label="Resumo do pedido"><div className="quote-sidebar-visual"><img src="/images/farois.webp" alt="" width={520} height={350} loading="lazy"/><span>ALPHA FUMÊ E FARÓIS</span><strong>CUIDADO EM CADA DETALHE.</strong></div><div className="quote-sidebar-body"><p className="eyebrow">SEU PEDIDO</p><h2>{selected.length === 0 ? 'Comece escolhendo um serviço' : `${selected.length} ${selected.length === 1 ? 'serviço escolhido' : 'serviços escolhidos'}`}</h2>{selected.length > 0 && <ul className="quote-sidebar-services">{selected.map(slug => <li key={slug}><Check size={15}/>{services.find(service => service.slug === slug)?.name}</li>)}</ul>}{vehicle.brand && <p className="quote-sidebar-car">{vehicle.brand} {vehicle.model} {vehicle.year}</p>}<div className="quote-sidebar-rule"/><p className="quote-sidebar-how"><CalendarDays size={18}/> {isBooking ? 'A data é uma preferência. A Alpha confirma a disponibilidade no WhatsApp.' : 'Você revisa a mensagem antes de abrir o WhatsApp.'}</p></div></aside>
+    <aside className="quote-sidebar" aria-label="Resumo do pedido"><div className="quote-sidebar-visual"><img src="/images/farois.webp" alt="" width={520} height={350} loading="lazy"/><span>ALPHA FUMÊ E FARÓIS</span><strong>CUIDADO EM CADA DETALHE.</strong></div><div className="quote-sidebar-body"><p className="eyebrow">SEU PEDIDO</p><h2>{selected.length === 0 ? 'Comece escolhendo um serviço' : `${selected.length} ${selected.length === 1 ? 'serviço escolhido' : 'serviços escolhidos'}`}</h2>{selected.length > 0 && <ul className="quote-sidebar-services">{selected.map(slug => <li key={slug}><Check size={15}/>{services.find(service => service.slug === slug)?.name}</li>)}</ul>}{vehicle.model && <p className="quote-sidebar-car">{vehicle.model} {vehicle.year}</p>}<div className="quote-sidebar-rule"/><p className="quote-sidebar-how"><CalendarDays size={18}/> {isBooking ? 'A data é uma preferência. A Alpha confirma a disponibilidade no WhatsApp.' : 'Você revisa a mensagem antes de abrir o WhatsApp.'}</p></div></aside>
   </div>;
 }
